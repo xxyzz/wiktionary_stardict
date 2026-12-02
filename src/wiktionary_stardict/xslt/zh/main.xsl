@@ -9,7 +9,7 @@
   <xsl:output method="json" indent="no" encoding="UTF-8"/>
 
   <xsl:include href="../utils.xsl"/>
-  <xsl:include href="../clean.xsl"/>
+  <xsl:include href="../clean_koreader.xsl"/>
   <xsl:include href="config.xsl"/>
   <xsl:include href="pos.xsl"/>
 
@@ -58,7 +58,7 @@
       match="span[contains-token(@class, 'maintenance-line')]" mode="clean-content"/>
   <!-- Remove Template:wikipedia Template:multiple images -->
   <xsl:template
-      match="div[some $class in ('floatright', 'tmulti')
+      match="div[some $class in ('floatright', 'tmulti', maintenance-box)
              satisfies contains-token(@class, $class)]" mode="clean-content"/>
   <!-- Remove hidden node from Template:Pedialite -->
   <xsl:template

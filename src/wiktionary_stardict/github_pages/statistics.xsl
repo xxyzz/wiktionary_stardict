@@ -50,7 +50,8 @@
             <label for="{$gloss-code}-select">Choose language: </label>
             <select
                 autocomplete="off" class="language-options" id="{$gloss-code}-select">
-              <xsl:for-each select="$assets(.)?*">
+              <xsl:for-each
+                  select="$assets(.)?*[not(contains(?url, '-desktop.zim'))]">
                 <xsl:sort select="?name"/>
                 <xsl:variable
                     name="lemma-code" select="$json-data?lemma_codes(?name)"/>

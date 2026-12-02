@@ -1,4 +1,5 @@
 import sqlite3
+from contextlib import closing
 from unittest import TestCase
 
 from wiktionary_stardict.db import init_db, insert_data, iter_forms, update_index_num
@@ -15,13 +16,14 @@ class RedirectTest(TestCase):
 
         db_name = "".join(random.choices(string.ascii_letters, k=20))
         self.rdb_path = Path(f"build/{db_name}_redirect.db")
-        with sqlite3.connect(self.rdb_path) as conn:
+        with closing(sqlite3.connect(self.rdb_path)) as conn:
             conn.execute("""
             CREATE TABLE redirect (
               from_id  INTEGER,
               title    TEXT,
               fragment TEXT,
               PRIMARY KEY (from_id, title))""")
+            conn.commit()
         self.db_path = Path(f"build/{db_name}.db")
         self.conn = init_db(db_name)
 
@@ -31,7 +33,7 @@ class RedirectTest(TestCase):
         self.rdb_path.unlink()
 
     def test_add_redirect(self):
-        with sqlite3.connect(self.rdb_path) as r_conn:
+        with closing(sqlite3.connect(self.rdb_path)) as r_conn:
             r_conn.executemany(
                 "INSERT INTO redirect VALUES(?, ?, ?)",
                 [
@@ -41,6 +43,7 @@ class RedirectTest(TestCase):
                     (0, "no id", ""),
                 ],
             )
+            r_conn.commit()
         insert_data(
             self.conn,
             "bag",
@@ -65,11 +68,12 @@ class RedirectTest(TestCase):
         )
 
     def test_dont_add_duplicated_form(self):
-        with sqlite3.connect(self.rdb_path) as r_conn:
+        with closing(sqlite3.connect(self.rdb_path)) as r_conn:
             r_conn.executemany(
                 "INSERT INTO redirect VALUES(?, ?, ?)",
                 [(0, "＃MeToo", "")],
             )
+            r_conn.commit()
         insert_data(
             self.conn, "Unsupported titles/`num`MeToo", 0, "＃MeToo def", ["＃MeToo"]
         )

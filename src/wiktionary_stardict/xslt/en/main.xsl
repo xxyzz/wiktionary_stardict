@@ -8,7 +8,7 @@
   <xsl:output method="json" indent="no" encoding="UTF-8"/>
 
   <xsl:include href="../utils.xsl"/>
-  <xsl:include href="../clean.xsl"/>
+  <xsl:include href="../clean_koreader.xsl"/>
   <xsl:include href="config.xsl"/>
   <xsl:include href="pos.xsl"/>
 
@@ -48,9 +48,9 @@
   <xsl:template
       match="(span|small)[contains-token(@class, 'maintenance-line')]"
       mode="clean-content"/>
-  <!-- Remove Template:wikipedia Template:multiple images -->
+  <!-- Remove Template:wikipedia Template:multiple images Template:rfc -->
   <xsl:template
-      match="(div|table)[some $class in ('floatright', 'tmulti')
+      match="(div|table)[some $class in ('floatright', 'tmulti', 'maintenance-box')
              satisfies contains-token(@class, $class)]" mode="clean-content"/>
   <!-- Remove hidden node from Template:wikipedia inline -->
   <xsl:template

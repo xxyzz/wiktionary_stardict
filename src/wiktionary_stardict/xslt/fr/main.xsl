@@ -9,7 +9,7 @@
   <xsl:output method="json" indent="no" encoding="UTF-8"/>
 
   <xsl:include href="../utils.xsl"/>
-  <xsl:include href="../clean.xsl"/>
+  <xsl:include href="../clean_koreader.xsl"/>
   <xsl:include href="config.xsl"/>
   <xsl:include href="pos.xsl"/>
 
@@ -54,4 +54,7 @@
   <!-- Modèle:pron-recons -->
   <xsl:template match="abbr[@title = 'Prononciation théorique']" mode="clean-content"/>
   <xsl:template match="span[@title = 'Prononciation à préciser']" mode="clean-content"/>
+  <!-- Modèle:formater -->
+  <xsl:template
+      match="div[contains-token(@class, 'bandeau-niveau-modere')]" mode="clean-content"/>
 </xsl:stylesheet>

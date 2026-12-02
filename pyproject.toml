@@ -16,6 +16,7 @@ dependencies = [
     "python-idzip",
     "libzim",
     "mediawiki_langcodes",
+    "huggingface_hub",
 ]
 
 [project.optional-dependencies]

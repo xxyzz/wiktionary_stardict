@@ -24,6 +24,7 @@ jobs:
       matrix:
         edition:
           - 'en'
+          - 'en-desktop'
           - 'es'
           - 'fr'
           - 'ru'
@@ -44,9 +45,12 @@ jobs:
       tag: ${{ steps.get-tag.outputs.tag }}
     permissions:
       contents: write
+      id-token: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_TELEMETRY: false
+      HF_HUB_DISABLE_TELEMETRY: 1
+      HF_OIDC_RESOURCE: buckets/xxyzz/wiktionary_stardict
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: actions/setup-node@v7.1.0
@@ -73,12 +77,19 @@ jobs:
 
       - run: bash .github/install_deps.sh
       - run: uv run --no-sync dict build ${{ matrix.edition }}
+      - run: ls -lh build
+      - run: df -h
 
       - if: github.event_name != 'workflow_run'
         run: |
           gh release upload ${{ steps.get-tag.outputs.tag }} \
             build/*.json \
-            build/*.tar.zst
+            build/*_images.tar.zst
+          hf buckets sync build \
+            hf://buckets/xxyzz/wiktionary_stardict/stardict/${{ steps.get-tag.outputs.tag }}/${{ matrix.edition }} \
+            --include "*-${{ matrix.edition }}.tar.zst" \
+            --include "*-${{ matrix.edition }}.zim"
+
 
   release:
     needs: build
@@ -86,9 +97,12 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      id-token: write
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       GH_TELEMETRY: false
+      HF_HUB_DISABLE_TELEMETRY: 1
+      HF_OIDC_RESOURCE: buckets/xxyzz/wiktionary_stardict
     steps:
       - uses: actions/checkout@v7.0.1
       - run: gh release edit ${{ needs.build.outputs.tag }} --draft=false --latest
@@ -96,6 +110,7 @@ jobs:
           curl -LsSf https://astral.sh/uv/install.sh | sh
           uv python install
           uv sync --locked --extra dev
+          hf buckets rm --recurise --yes xxyzz/wiktionary_stardict/stardict/latest/
           uv run --no-sync dict page ${{ needs.build.outputs.tag }}
       - uses: actions/upload-pages-artifact@v5.0.0
       - uses: actions/upload-artifact@v7.0.2

@@ -35,10 +35,15 @@
   <xsl:function name="myfn:form-of-targets" as="xs:string*">
     <xsl:param name="li" as="element(li)*"/>
     <xsl:sequence
-        select="distinct-values(myfn:get-form-of-texts(
-                $li/*[not(self::ol or self::ul or self::dl)]/
-                descendant-or-self::span[contains-token(@class, 'form-of-definition')]/
-                span[contains-token(@class, 'form-of-definition-link')]/i[@lang]))
+        select="distinct-values(myfn:get-form-of-texts(myfn:form-of-i-elements($li)))
                 [. != '']"/>
+  </xsl:function>
+
+  <xsl:function name="myfn:form-of-i-elements" as="element(i)*">
+    <xsl:param name="li" as="element(li)*"/>
+    <xsl:sequence
+        select="$li/*[not(self::ol or self::ul or self::dl)]/
+                descendant-or-self::span[contains-token(@class, 'form-of-definition')]/
+                span[contains-token(@class, 'form-of-definition-link')]/i[@lang]"/>
   </xsl:function>
 </xsl:stylesheet>

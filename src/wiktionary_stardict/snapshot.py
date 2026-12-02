@@ -15,7 +15,7 @@ def get_snapshot_chunks(identifier: str, test_pages: list[str]) -> tuple[str, in
     return data["date"], data["chunks"]
 
 
-def download_chunk(edition: str, chunk: str, zst_path: Path, test_pages: list[str]):
+def download_chunk(gloss_code: str, chunk: str, zst_path: Path, test_pages: list[str]):
     import json
     import subprocess
     from urllib.parse import quote
@@ -56,7 +56,7 @@ def download_chunk(edition: str, chunk: str, zst_path: Path, test_pages: list[st
                 else:
                     quoted_title = quote(test_page, safe="")
                     r = session.get(
-                        f"https://{edition}.wiktionary.org/w/rest.php/v1/page/{quoted_title}/html",
+                        f"https://{gloss_code}.wiktionary.org/w/rest.php/v1/page/{quoted_title}/html",
                     )
                     if r.ok:
                         page_html = r.text
@@ -66,7 +66,7 @@ def download_chunk(edition: str, chunk: str, zst_path: Path, test_pages: list[st
                             f" {r.reason=} {r.text=}"
                         )
                     r = session.get(
-                        f"https://{edition}.wiktionary.org/w/rest.php/v1/page/{quoted_title}/bare",
+                        f"https://{gloss_code}.wiktionary.org/w/rest.php/v1/page/{quoted_title}/bare",
                     )
                     if r.ok:
                         page_id = r.json()["id"]

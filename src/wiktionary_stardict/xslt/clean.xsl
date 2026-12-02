@@ -17,14 +17,9 @@
 
   <xsl:template
       match="@typeof | @about | @rel | @srcset | @resource |
-             @*[starts-with(name(), 'data-') and not(name() = 'data-mw')]"
+             @*[starts-with(name(), 'data-') and
+               not(name() = ('data-mw', 'data-column-count', 'data-wikt-palette-p'))]"
       mode="clean-content"/>
-
-  <!-- KOReader doesn't support `var()` CSS function -->
-  <xsl:template match="@style" mode="clean-content">
-    <xsl:attribute
-        name="style" select="replace(., 'var\([^,]+,\s*([^)]+)\s*\)', '$1')"/>
-  </xsl:template>
 
   <!-- sanitize HTML -->
   <xsl:template
@@ -60,20 +55,18 @@
 
   <!-- Remove hidden elements -->
   <xsl:template match="*[contains(@style, 'display: none;')]" mode="clean-content"/>
-  <xsl:template match="*[contains(@style, 'float: right;')]" mode="clean-content"/>
 
   <xsl:template match="sup[contains-token(@class, 'mw-ref')]" mode="clean-content"/>
-  <xsl:template match="figure[contains-token(@typeof, 'mw:File/Thumb')]"
-                mode="clean-content"/>
+  <xsl:template match="figure" mode="clean-content"/>
 
   <!-- Remove <gallery> image list
        https://www.mediawiki.org/wiki/Help:Images#Rendering_a_gallery_of_images-->
   <xsl:template
       match="ul[contains-token(@class, 'gallery')]" mode="clean-content"/>
 
+  <xsl:template match="*[contains-token(@class, 'error')]" mode="clean-content"/>
   <xsl:template
-      match="*[some $cls in ('mw-empty-elt', 'error') satisfies
-             contains-token(@class, $cls)]" mode="clean-content"/>
+      match="li[contains-token(@class, 'mw-empty-elt')]" mode="clean-content"/>
 
   <!-- Remove <math> and <score> images -->
   <xsl:template

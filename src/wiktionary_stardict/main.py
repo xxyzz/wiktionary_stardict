@@ -1,4 +1,5 @@
 import logging
+from contextlib import closing
 from pathlib import Path
 
 logging.basicConfig(format="%(asctime)s %(levelname)s: %(message)s", level=logging.INFO)
@@ -169,7 +170,7 @@ def iter_chunk_lines(page_names: set[str], f):
         logger.info(f"{dup_pages} duplicated pages in {total_pages} pages")
 
 
-def update_db(edition: str, db_path: Path):
+def update_db(gloss_code: str, db_path: Path):
     import sqlite3
 
     from .db import (
@@ -182,15 +183,16 @@ def update_db(edition: str, db_path: Path):
     )
     from .redirect import add_redirects
 
-    with sqlite3.connect(db_path) as conn:
+    with closing(sqlite3.connect(db_path)) as conn:
         create_sql_function(conn)
         create_indexes(conn)
         update_index_num(conn)
         delete_problematic_forms(conn)
-        add_redirects(conn, Path(f"build/{edition}_redirect.db"))
+        add_redirects(conn, Path(f"build/{gloss_code}_redirect.db"))
         delete_links(conn)
         insert_fragment_forms(conn)
         conn.execute("PRAGMA optimize")
+        conn.commit()
 
 
 def init_mod_link_worker():
@@ -229,18 +231,19 @@ def build(args):
     from .redirect import download_redirect_db
     from .snapshot import download_chunk, get_chunk_zst_path, get_snapshot_chunks
     from .stardict import archive_images, create_stardict, download_last_release_images
-    from .zim import download_zim
+    from .zim import create_zim, download_zim
 
     xsl_path = get_xsl_path(args.edition, "main.xsl")
-    snapshot_identifier = f"{args.edition}wiktionary_namespace_0"
+    gloss_code = args.edition.removesuffix("-desktop")
+    snapshot_identifier = f"{gloss_code}wiktionary_namespace_0"
     snapshot_date, chunk_num = get_snapshot_chunks(snapshot_identifier, args.page)
     conn_dict = {}
     zim_path = None
     zim_xsl_path = None
-    redirect_db_path = download_redirect_db(args.edition)
-    if "zim_xsl" in EDITIONS[args.edition]:
-        zim_path = download_zim(args.edition)
-        zim_xsl_path = get_xsl_path(args.edition, EDITIONS[args.edition]["zim_xsl"])
+    redirect_db_path = download_redirect_db(gloss_code)
+    if "zim_xsl" in EDITIONS[gloss_code]:
+        zim_path = download_zim(gloss_code)
+        zim_xsl_path = get_xsl_path(args.edition, EDITIONS[gloss_code]["zim_xsl"])
 
     page_names = set()
     node_process = start_node()
@@ -252,9 +255,7 @@ def build(args):
             chunk_zst_path = get_chunk_zst_path(chunk_identifier)
             ndjson_path = chunk_zst_path.with_suffix(".ndjson")
             if not ndjson_path.exists() or len(args.page) > 0:
-                download_chunk(
-                    args.edition, chunk_identifier, chunk_zst_path, args.page
-                )
+                download_chunk(gloss_code, chunk_identifier, chunk_zst_path, args.page)
             logger.info(f"start chunk {chunk_identifier}")
             with open(ndjson_path) as f:
                 for results in executor.map(
@@ -289,48 +290,53 @@ def build(args):
     with ProcessPoolExecutor(
         max_workers=min(len(conn_dict), process_cpu_count())
     ) as executor:
-        list(executor.map(partial(update_db, args.edition), db_paths))
+        list(executor.map(partial(update_db, gloss_code), db_paths))
 
     with ProcessPoolExecutor(initializer=init_mod_link_worker) as executor:
         for db_path in db_paths:
-            with sqlite3.connect(db_path) as conn:
+            with closing(sqlite3.connect(db_path)) as conn:
                 for id, html in executor.map(
                     mod_entry_link_href, iter_entry_with_links(conn), chunksize=100
                 ):
                     update_entry_links(conn, id, html)
                 conn.execute("PRAGMA optimize")
+                conn.commit()
 
     if len(args.page) == 0:
         download_last_release_images(args.edition)
+        redirect_db_path.unlink()
+        if zim_path is not None:
+            zim_path.unlink()
     dict_info = []
     with ProcessPoolExecutor(
         max_workers=min(len(conn_dict), process_cpu_count())
     ) as executor:
         dict_info = list(
             executor.map(
-                partial(create_stardict, args.edition, snapshot_date, zim_path),
+                partial(
+                    create_zim
+                    if args.edition.endswith("-desktop")
+                    else create_stardict,
+                    args.edition,
+                    snapshot_date,
+                ),
                 conn_dict.keys(),
             )
         )
     with open(f"build/{args.edition}.json", "w") as f:
         json.dump(dict_info, f, ensure_ascii=False, separators=(",", ":"))
-    if len(args.page) == 0:
-        if zim_path is not None:
-            zim_path.unlink()
-        redirect_db_path.unlink()
     archive_images(args.edition)
 
 
 def main():
     import argparse
 
-    from .edition import EDITIONS
     from .github_pages.main import create_github_pages
 
     parser = argparse.ArgumentParser()
     subparsers = parser.add_subparsers(required=True)
     build_parser = subparsers.add_parser("build")
-    build_parser.add_argument("edition", choices=EDITIONS.keys())
+    build_parser.add_argument("edition")
     build_parser.add_argument("--page", action="append", default=[])
     build_parser.set_defaults(func=build)
     page_parser = subparsers.add_parser("page")
