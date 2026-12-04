@@ -129,18 +129,26 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
             for image in images:
                 img_path = download_image(res_path, image, edition, session, title)
                 if img_path is not None:
-                    creator.add_item(
-                        MyItem(
-                            img_path.name,
-                            img_path.name,
-                            "",
-                            img_mime_type(img_path),
-                            img_path,
+                    try:
+                        creator.add_item(
+                            MyItem(
+                                img_path.name,
+                                img_path.name,
+                                "",
+                                img_mime_type(img_path),
+                                img_path,
+                            )
                         )
-                    )
+                    except RuntimeError:
+                        pass
         for form, target_id in iter_forms(conn):
             synwordcount += 1
-            creator.add_alias(form, form, str(target_id), {Hint.FRONT_ARTICLE: True})
+            try:
+                creator.add_alias(
+                    form, form, str(target_id), {Hint.FRONT_ARTICLE: True}
+                )
+            except RuntimeError:
+                pass
         css_path = get_css_path(edition)
         if css_path.exists():
             creator.add_item(
