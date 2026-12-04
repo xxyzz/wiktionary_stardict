@@ -51,3 +51,13 @@ echo lilypond-*/bin >> "$GITHUB_PATH"
 
 npm install -g npm@latest
 npm install
+
+# free space
+# https://github.com/lumbroso-commons/free-disk-space/blob/main/action.yml
+df -h
+sudo rm -rf /usr/local/lib/android || true
+sudo rm -rf /usr/share/dotnet || true
+sudo rm -rf /opt/ghc || true
+sudo rm -rf /usr/local/.ghcup || true
+sudo docker image prune --all --force || true
+df -h

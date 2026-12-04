@@ -198,11 +198,6 @@ def create_dict_idx_file(
                 download_image(res_path, image, edition, session, title)
 
     dict_path.rename(dict_path.with_suffix(".dict.dz"))
-    if res_path.is_dir():
-        for img_path in res_path.iterdir():
-            if img_path.name.endswith("_fail"):
-                img_path.unlink()
-
     return wordcount, idx_path.stat().st_size, use_64_bits_offset
 
 
@@ -268,14 +263,19 @@ def archive_images(edition: str):
     import shutil
     import tarfile
 
+    from .main import logger
+
     archive_folder = Path(f"build/{edition}_images")
     if archive_folder.is_dir():
+        logger.info(
+            f"Cached {sum(1 for path in archive_folder.iterdir() if path.is_file())} images"
+        )
         shutil.rmtree(archive_folder)
     archive_folder.mkdir()
     has_file = False
     for images_dir in Path("build").glob("*_res_images"):
         for image in images_dir.iterdir():
-            if image.suffix not in (".css", ".js"):
+            if image.is_file() and not image.name.endswith("_fail"):
                 image.move(archive_folder / image.name)
                 has_file = True
         shutil.rmtree(images_dir)
@@ -284,4 +284,7 @@ def archive_images(edition: str):
         tar_path.unlink(True)
         with tarfile.open(name=tar_path, mode="x:zst") as tar:
             tar.add(archive_folder, arcname=".")
-        shutil.rmtree(archive_folder)
+        logger.info(
+            f"Total {sum(1 for path in archive_folder.iterdir() if path.is_file())} images"
+        )
+    shutil.rmtree(archive_folder)

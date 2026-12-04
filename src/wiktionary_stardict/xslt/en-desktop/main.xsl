@@ -44,11 +44,12 @@
 
   <!-- Remove Template:multiple images, Template:rfc, Template:rfap -->
   <!-- Remove Template:wikipedia, Template:picdic, Template:number box
-       Wiktionary:Picture dictionary, Template:chemical element box
+       Wiktionary:Picture dictionary, Template:chemical element box,
+       Template:CSS image crop
        but keep Template:examples -->
   <xsl:template
-      match="(div|table)[(some $class in ('tmulti', 'maintenance-box', 'request-box')
-             satisfies contains-token(@class, $class)) or (
-             contains-token(@class, 'floatright') and
-             not(contains-token(@class, 'examples')))]" mode="clean-content"/>
+      match="(div|table)[(some $class in ('tmulti', 'maintenance-box', 'request-box',
+             'interproject-box', 'picdic-box', 'number-box', 'chemical-element-box',
+             'was-wotd', 'catlinks', 'thumb')
+             satisfies contains-token(@class, $class))]" mode="clean-content"/>
 </xsl:stylesheet>

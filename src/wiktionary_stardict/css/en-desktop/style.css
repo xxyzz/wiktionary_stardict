@@ -3034,3 +3034,59 @@ div.NavHead.fi-conj-header-row:active,
 .fi-conj-list .marker {
 	color: var(--wikt-palette-grey-9, #777);
 }
+
+/* Template:blockquote/styles.css */
+.quotebox {
+  background: var(--wikt-palette-paleblue, #f6f6f6);
+  border: 1px solid var(--border-color-base, #afafaf);
+  box-sizing: border-box;
+  padding: 10px;
+  max-width: 100%;
+}
+
+.quotebox .quotebox-quote {
+  display: block;
+}
+
+.quotebox.floatleft {
+  margin: 0.5em 1.4em 0.8em 0;
+}
+
+.quotebox.floatright {
+  margin: 0.5em 0 0.8em 1.4em;
+}
+
+.quotebox.centered {
+  overflow: hidden;
+  position: relative;
+  margin: 0.5em auto 0.8em auto;
+}
+
+.quotebox > blockquote {
+  margin: 0;
+  padding: 0;
+
+  /* Styling from Minerva */
+  border-left: 0;
+  font-family: inherit;
+  font-size: inherit;
+}
+
+.quotebox.floatleft span,
+.quotebox.floatright span {
+  font-style: inherit;
+}
+
+.quotebox cite {
+  display: block;
+  font-style: normal;
+}
+
+@media screen and (max-width: 640px) {
+  .quotebox {
+    /* Override inline styles */
+    width: 100% !important;
+    margin: 0 0 0.8em !important;
+    float: none !important;
+  }
+}

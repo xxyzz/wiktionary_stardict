@@ -144,7 +144,7 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
         for form, target_id in iter_forms(conn):
             synwordcount += 1
             try:
-                creator.add_alias(
+                creator.add_redirection(
                     form, form, str(target_id), {Hint.FRONT_ARTICLE: True}
                 )
             except RuntimeError:
@@ -165,9 +165,6 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
     if res_dst_path.is_dir():
         shutil.rmtree(res_dst_path)
     if res_path.is_dir():
-        for img_path in res_path.iterdir():
-            if img_path.name.endswith("_fail"):
-                img_path.unlink()
         shutil.move(res_path, res_dst_path)
     db_path.unlink()
     logger.info(
