@@ -12,10 +12,18 @@
       escape-uri-attributes="no"
       encoding="UTF-8"/>
   <xsl:param name="data"/>
+  <xsl:param name="is-desktop" as="xs:boolean"/>
   <xsl:variable name="links" select="parse-json($data)"/>
 
   <xsl:template match="/">
-    <xsl:apply-templates mode="convert-link"/>
+    <xsl:choose>
+      <xsl:when test="not($is-desktop)">
+        <xsl:apply-templates mode="convert-link"/>
+      </xsl:when>
+      <xsl:otherwise>
+        <xsl:copy-of select="node()"/>
+      </xsl:otherwise>
+    </xsl:choose>
   </xsl:template>
 
   <xsl:mode name="convert-link" on-no-match="shallow-copy"/>

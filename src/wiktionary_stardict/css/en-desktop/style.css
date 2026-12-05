@@ -2771,7 +2771,8 @@ details.NavFrame div.NavContent p {
   font-size:smaller;
   position:relative;
   bottom:1px;
-  left:5px
+  left:5px;
+  background-color:var(--wikt-palette-mint,#c0e4c0)
 }
 .NavToggle {
   float:right;
@@ -2817,6 +2818,21 @@ mark {
   background-color:var(--wikt-palette-pink,#ffe0f0);
   color:var(--wikt-palette-black,#202122)
 }
+b,
+strong {
+  font-weight:bold
+}
+tr:target {
+  background:var(--wikt-palette-lightblue,#DEF)
+}
+#firstHeading var,
+.headword var {
+  color:var(--wikt-palette-grey-9,#888)
+}
+p .headword-line~.usage-label-term::before {
+  content:"\a";
+  white-space:pre
+}
 .ul-column-count>ul,
 .ul-column-count>ol,
 .ul-column-count>dl {
@@ -2856,6 +2872,9 @@ mark {
 .columns-bg {
   background:var(--wikt-palette-lavender,#f8f8ff);
   padding-right:0.3em
+}
+.hypothetical {
+  font-style:italic
 }
 .standard-box {
   background-color:var(--wikt-palette-paleblue,#f8f9fa);

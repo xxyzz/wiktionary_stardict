@@ -24,6 +24,9 @@ class XMLTestCase(TestCase):
         cls.link_xsl_exec = xsltproc.compile_stylesheet(
             stylesheet_file=get_xsl_path("", "mod_link.xsl")
         )
+        cls.link_xsl_exec.set_parameter(
+            "is-desktop", cls.proc.make_boolean_value(cls.edition.endswith("-desktop"))
+        )
 
     def assertXMLEqual(self, output, expected):
         from bs4 import BeautifulSoup

@@ -30,12 +30,15 @@ def download_image(
         cache_path = Path(f"build/{edition}_images/{filename}")
         if cache_path.is_file():
             cache_path.copy(file_path)
+            logger.info(f"Use cached image {filename} for page '{title}'")
+            return file_path
         else:
             try:
                 r = session.get(url)
                 if r.ok:
                     with open(file_path, "wb") as f:
                         f.write(r.content)
+                    logger.info(f"Download image {filename} for page '{title}'")
                     return file_path
                 else:
                     logger.warning(
@@ -245,6 +248,8 @@ def download_last_release_images(edition: str):
     import subprocess
     import tarfile
 
+    from .main import logger
+
     zst_name = f"{edition}_images.tar.zst"
     subprocess.run(
         ["gh", "release", "download", "-D", "build", "-p", zst_name], check=False
@@ -256,6 +261,7 @@ def download_last_release_images(edition: str):
             shutil.rmtree(archive_folder)
         with tarfile.open(name=zst_path, mode="r") as tar:
             tar.extractall(archive_folder)
+        logger.info(f"Cache image folder: {archive_folder.resolve()}")
         zst_path.unlink()
 
 

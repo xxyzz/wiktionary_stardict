@@ -15,4 +15,14 @@
     <xsl:attribute
         name="style" select="replace(., 'var\([^,]+,\s*([^)]+)\s*\)', '$1')"/>
   </xsl:template>
+
+  <!-- Create bword link -->
+  <xsl:template match="a[myfn:is-bword-link(.)]" mode="clean-content">
+    <xsl:variable name="new-href" select="myfn:get-a-element-target(.)"/>
+    <xsl:copy>
+      <xsl:apply-templates select="@* except @href" mode="clean-content"/>
+      <xsl:attribute name="href" select="'bword://' || $new-href"/>
+      <xsl:apply-templates select="node()" mode="clean-content"/>
+    </xsl:copy>
+  </xsl:template>
 </xsl:stylesheet>

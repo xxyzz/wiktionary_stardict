@@ -195,7 +195,7 @@ def update_db(gloss_code: str, db_path: Path):
         conn.commit()
 
 
-def init_mod_link_worker():
+def init_mod_link_worker(is_desktop: bool):
     from saxonche import PySaxonProcessor
 
     global proc, executable
@@ -205,6 +205,7 @@ def init_mod_link_worker():
     executable = xsltproc.compile_stylesheet(
         stylesheet_file=get_xsl_path("", "mod_link.xsl")
     )
+    executable.set_parameter("is-desktop", proc.make_boolean_value(is_desktop))
 
 
 def mod_entry_link_href(data: tuple[int, str, list[str]]):
@@ -292,7 +293,9 @@ def build(args):
     ) as executor:
         list(executor.map(partial(update_db, gloss_code), db_paths))
 
-    with ProcessPoolExecutor(initializer=init_mod_link_worker) as executor:
+    with ProcessPoolExecutor(
+        initializer=init_mod_link_worker, initargs=(args.edition.endswith("-desktop"),)
+    ) as executor:
         for db_path in db_paths:
             with closing(sqlite3.connect(db_path)) as conn:
                 for id, html in executor.map(

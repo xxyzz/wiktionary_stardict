@@ -8,7 +8,7 @@
   <xsl:output method="json" indent="no" encoding="UTF-8"/>
 
   <xsl:include href="../utils.xsl"/>
-  <xsl:include href="../clean.xsl"/>
+  <xsl:include href="../clean_desktop.xsl"/>
   <xsl:include href="../en/config.xsl"/>
   <xsl:include href="language.xsl"/>
 
@@ -36,7 +36,8 @@
 
   <xsl:template
       match="section[normalize-space((h3|h4|h5|h6)[1]) = ('Translations',
-             'Further reading', 'References', 'Gallery')]" mode="clean-content"/>
+             'Further reading', 'References', 'Gallery', 'See also')]"
+      mode="clean-content"/>
 
   <!-- Remove sound list -->
   <xsl:template
@@ -45,11 +46,11 @@
   <!-- Remove Template:multiple images, Template:rfc, Template:rfap -->
   <!-- Remove Template:wikipedia, Template:picdic, Template:number box
        Wiktionary:Picture dictionary, Template:chemical element box,
-       Template:CSS image crop
+       Template:CSS image crop, Template:character info, Template:character image
        but keep Template:examples -->
   <xsl:template
       match="(div|table)[(some $class in ('tmulti', 'maintenance-box', 'request-box',
              'interproject-box', 'picdic-box', 'number-box', 'chemical-element-box',
-             'was-wotd', 'catlinks', 'thumb')
+             'was-wotd', 'catlinks', 'thumb', 'character-info')
              satisfies contains-token(@class, $class))]" mode="clean-content"/>
 </xsl:stylesheet>

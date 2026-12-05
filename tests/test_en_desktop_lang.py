@@ -40,3 +40,27 @@ class EnDesktopLanguageTestCase(XMLTestCase):
 </section></section></body></html>""",
             [{"form_of_only": False}],
         )
+
+    def test_link_href(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html>
+<head><title>sax</title></head>
+<body>
+<section><h2>English</h2>
+<section><h3>None</h3>
+<p><span class="headword-line"><strong class="Latn headword" lang="en">sax</strong></span></p>
+<ol><li><a rel="mw:WikiLink" href="./saxe_blue#English" title="saxe blue">saxe blue</a></li></ol>
+</section></section></body></html>""",
+            [
+                {
+                    "def": """<section class="mw-parser-output" dir="ltr" lang="en">
+<link rel="stylesheet" href="/style.css"/>
+<script src="/Gadget-defaultVisibilityToggles.js"/>
+<section><h3>None</h3>
+<p><span class="headword-line"><strong class="Latn headword" lang="en">sax</strong></span></p>
+<ol><li><a href="saxe blue" title="saxe blue">saxe blue</a></li></ol>
+</section></section></section"""
+                }
+            ],
+        )
