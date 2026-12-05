@@ -228,3 +228,42 @@ class EnEtymologyTestCase(XMLTestCase):
                 },
             ],
         )
+
+    def test_hiero_table(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html>
+<head><title>νίτρον</title></head>
+<body>
+<section><h2>Ancient Greek</h2>
+<section><h3>Etymology</h3>
+<table class="mw-hiero-table mw-hiero-outer" dir="ltr"><tbody><tr><td>
+<table class="mw-hiero-table"><tbody><tr><td>
+<img class="skin-invert" style="margin: 1px;" src="/w/extensions/wikihiero/img/hiero_R9.png?1b830" height="37" title="R9" alt="R9"/>
+</td></tr></tbody></table></td></tr></tbody></table>
+</section>
+<section><h3>Noun</h3>
+<p><span class="headword-line"><strong class="Polyt headword" lang="grc">νῐ́τρον</strong>
+</span></p>
+<ol><li>gloss</li></ol>
+</section>
+</section>
+</body>
+</html>""",
+            [
+                {
+                    "def": """<section class="mw-parser-output" dir="ltr" lang="en">
+<h4>Noun</h4>
+<p><span class="headword-line">
+<strong class="Polyt headword" lang="grc">νῐ́τρον</strong></span></p>
+<ol><li>gloss</li></ol>
+<section><h4>Etymology</h4>
+<table class="mw-hiero-table mw-hiero-outer" dir="ltr"><tbody><tr><td>
+<table class="mw-hiero-table"><tbody><tr><td>
+<img class="skin-invert" style="margin: 1px;" src="hiero_R9.png" height="37" title="R9" alt="R9"/>
+</td></tr></tbody></table></td></tr></tbody></table>
+</section></section>""",
+                    "images": ["/w/extensions/wikihiero/img/hiero_R9.png?1b830"],
+                }
+            ],
+        )

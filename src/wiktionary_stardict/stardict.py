@@ -30,7 +30,6 @@ def download_image(
         cache_path = Path(f"build/{edition}_images/{filename}")
         if cache_path.is_file():
             cache_path.copy(file_path)
-            logger.info(f"Use cached image {filename} for page '{title}'")
             return file_path
         else:
             try:
@@ -38,7 +37,6 @@ def download_image(
                 if r.ok:
                     with open(file_path, "wb") as f:
                         f.write(r.content)
-                    logger.info(f"Download image {filename} for page '{title}'")
                     return file_path
                 else:
                     logger.warning(

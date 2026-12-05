@@ -53,4 +53,10 @@
              'interproject-box', 'picdic-box', 'number-box', 'chemical-element-box',
              'was-wotd', 'catlinks', 'thumb', 'character-info')
              satisfies contains-token(@class, $class))]" mode="clean-content"/>
+
+  <!-- Remove the first table in Template:Han etym -->
+  <xsl:template
+      match="table[contains-token(@class, 'zh-glyph') and
+             contains-token(@class, 'vsSwitcher')]"
+      mode="clean-content"/>
 </xsl:stylesheet>

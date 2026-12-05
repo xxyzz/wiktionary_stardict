@@ -8,7 +8,8 @@
   <xsl:template match="section" mode="etymology">
     <xsl:variable name="content">
       <xsl:apply-templates
-          select="p | ul | dl | div[dl[contains-token(@class, 'zhusex')]]"
+          select="p | ul | dl | div[dl[contains-token(@class, 'zhusex')]] |
+                  table[contains-token(@class, 'mw-hiero-table')]"
           mode="etymology-child"/>
     </xsl:variable>
 
