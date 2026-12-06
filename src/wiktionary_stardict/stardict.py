@@ -246,8 +246,6 @@ def download_last_release_images(edition: str):
     import subprocess
     import tarfile
 
-    from .main import logger
-
     zst_name = f"{edition}_images.tar.zst"
     subprocess.run(
         ["gh", "release", "download", "-D", "build", "-p", zst_name], check=False
@@ -259,7 +257,6 @@ def download_last_release_images(edition: str):
             shutil.rmtree(archive_folder)
         with tarfile.open(name=zst_path, mode="r") as tar:
             tar.extractall(archive_folder)
-        logger.info(f"Cache image folder: {archive_folder.resolve()}")
         zst_path.unlink()
 
 

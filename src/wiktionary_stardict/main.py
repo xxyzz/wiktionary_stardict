@@ -216,7 +216,7 @@ def mod_entry_link_href(data: tuple[int, str, list[str]]):
     executable.set_parameter(
         "data", proc.make_string_value(json.dumps(hrefs, ensure_ascii=False))
     )
-    return id, executable.transform_to_string(xdm_node=doc)
+    return executable.transform_to_string(xdm_node=doc), id
 
 
 def build(args):
@@ -298,10 +298,12 @@ def build(args):
     ) as executor:
         for db_path in db_paths:
             with closing(sqlite3.connect(db_path)) as conn:
-                for id, html in executor.map(
-                    mod_entry_link_href, iter_entry_with_links(conn), chunksize=100
-                ):
-                    update_entry_links(conn, id, html)
+                update_entry_links(
+                    conn,
+                    executor.map(
+                        mod_entry_link_href, iter_entry_with_links(conn), chunksize=100
+                    ),
+                )
                 conn.execute("PRAGMA optimize")
                 conn.commit()
 

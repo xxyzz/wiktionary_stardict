@@ -2508,6 +2508,7 @@ b .Ogam {
   --wikt-p-g-8:var(--wikt-palette-grey-8);
   --wikt-p-g-9:var(--wikt-palette-grey-9)
 }
+/* https://en.wiktionary.org/wiki/MediaWiki:Gadget-Site.css */
 sup,
 sub {
   line-height:1em
@@ -2772,7 +2773,7 @@ details.NavFrame div.NavContent p {
   position:relative;
   bottom:1px;
   left:5px;
-  background-color:var(--wikt-palette-mint,#c0e4c0)
+  background-color:var(--wikt-palette-lightblue,#d9ebff)
 }
 .NavToggle {
   float:right;

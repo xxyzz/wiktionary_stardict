@@ -1,4 +1,4 @@
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from sqlite3 import Connection
 
@@ -124,21 +124,19 @@ def iter_entries(conn: Connection):
 
 def iter_forms(conn: Connection):
     yield from conn.execute("""
-    WITH RECURSIVE walk(title, title_lower, form, form_lower, e_id, index_num, path) AS(
-      SELECT title, title_lower, form, form_lower, e.id, index_num, printf('/%d/', e.id)
+    WITH RECURSIVE walk(title, title_lower, form, form_lower, e_id, index_num) AS(
+      SELECT title, title_lower, form, form_lower, e.id, index_num
       FROM entry e
       LEFT JOIN form f ON f.entry_id = e.id
       WHERE e.index_num IS NULL
 
-      UNION ALL
+      UNION
 
-      SELECT w.title, w.title_lower, w.form, w.form_lower, te.id, te.index_num,
-        w.path || te.id || '/'
+      SELECT w.title, w.title_lower, w.form, w.form_lower, te.id, te.index_num
       FROM walk w
       JOIN form_of fo ON fo.entry_id = w.e_id
       JOIN entry te ON te.origin_title = fo.target
       WHERE w.index_num IS NULL AND (w.form IS NULL OR w.form != te.title)
-        AND instr(w.path, printf('/%d/', te.id)) == 0
         AND (
           NOT EXISTS (
             SELECT 1 FROM entry t_e JOIN form t_f ON t_f.entry_id = t_e.id
@@ -158,16 +156,14 @@ def iter_forms(conn: Connection):
           )
         )
 
-      UNION ALL
+      UNION
 
-      SELECT w.title, w.title_lower, w.form, w.form_lower, te.id, te.index_num,
-        w.path || te.id || '/'
+      SELECT w.title, w.title_lower, w.form, w.form_lower, te.id, te.index_num
       FROM walk w
       JOIN form_of fo ON fo.entry_id = w.e_id
       JOIN title_fragment tf ON tf.text = fo.target
       JOIN entry te ON te.id = tf.entry_id
       WHERE w.index_num IS NULL AND (w.form IS NULL OR w.form != te.title)
-        AND instr(w.path, printf('/%d/', te.id)) == 0
         AND (
           NOT EXISTS (
             SELECT 1 FROM entry t_e
@@ -325,5 +321,5 @@ def iter_entry_with_links(conn: Connection):
         yield id, definition, [] if links is None else links.split("<sep>")
 
 
-def update_entry_links(conn: Connection, id: str, html: str):
-    conn.execute("UPDATE entry SET definition = ? WHERE id = ?", (html, id))
+def update_entry_links(conn: Connection, data: Iterator[tuple[str, int]]):
+    conn.executemany("UPDATE entry SET definition = ? WHERE id = ?", data)

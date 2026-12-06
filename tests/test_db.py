@@ -316,3 +316,12 @@ class DBTest(TestCase):
                 ("red-teams", 1),
             ],
         )
+
+    def test_form_of_loop(self):
+        insert_data(self.conn, "a", 0, "a", ["a", "a1", "a2"], True, ["b"])
+        insert_data(self.conn, "b", 1, "b", ["b", "b1", "b2"], True, ["c"])
+        insert_data(self.conn, "c", 2, "c", ["c", "c1", "c2"], True, ["a"])
+        insert_data(self.conn, "d", 3, "d", ["d", "d1", "d2"], False)
+        create_indexes(self.conn)
+        update_index_num(self.conn)
+        self.assertEqual(list(iter_forms(self.conn)), [("d1", 0), ("d2", 0)])
