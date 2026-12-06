@@ -323,3 +323,112 @@ def iter_entry_with_links(conn: Connection):
 
 def update_entry_links(conn: Connection, data: Iterator[tuple[str, int]]):
     conn.executemany("UPDATE entry SET definition = ? WHERE id = ?", data)
+
+
+def insert_data_desktop(
+    conn: Connection,
+    page_name: str,
+    page_id: int,
+    definition: str,
+    forms: list[str],
+    form_of_only: bool = False,
+    form_of_targets: Sequence[str] = (),
+    images: Sequence[str] = (),
+):
+    for (entry_id,) in conn.execute(
+        """
+        INSERT INTO entry
+        (title, page_id, definition, form_of_only, origin_title)
+        VALUES(?, ?, ?, ?, ?) RETURNING id
+        """,
+        (forms[0], page_id, definition, form_of_only, page_name),
+    ):
+        conn.executemany(
+            "INSERT INTO form (entry_id, form) VALUES(?, ?)",
+            ((entry_id, form) for form in forms[1:]),
+        )
+        conn.executemany(
+            "INSERT INTO form_of (entry_id, target) VALUES(?, ?)",
+            ((entry_id, target) for target in form_of_targets),
+        )
+        conn.executemany(
+            "INSERT INTO image (entry_id, url) VALUES(?, ?)",
+            ((entry_id, url) for url in images),
+        )
+
+
+def update_index_num_desktop(conn: Connection):
+    conn.execute("""
+    UPDATE entry AS e
+    SET index_num = 0
+    WHERE e.form_of_only = 0 OR (e.form_of_only = 1 AND (
+      NOT EXISTS (
+        SELECT 1 FROM form_of fo
+        JOIN entry e2 ON fo.target = e2.origin_title
+        WHERE fo.entry_id = e.id
+    )))""")
+
+
+def iter_entries_desktop(conn: Connection):
+    for id, definition, title, images in conn.execute("""
+        SELECT e.id, e.definition, e.title, group_concat(i.url, '<sep>')
+        FROM entry e
+        LEFT JOIN image i ON i.entry_id = e.id
+        WHERE e.index_num IS NOT NULL
+        GROUP BY e.id"""):
+        yield (
+            id,
+            definition,
+            title,
+            images.split("<sep>") if images is not None else [],
+        )
+
+
+def iter_forms_desktop(conn: Connection):
+    yield from conn.execute("""
+    WITH RECURSIVE walk(title, form, id, index_num) AS(
+      SELECT title, form, e.id, index_num
+      FROM entry e
+      LEFT JOIN form f ON f.entry_id = e.id
+      WHERE e.index_num IS NULL
+
+      UNION
+
+      SELECT w.title, w.form, te.id, te.index_num
+      FROM walk w
+      JOIN form_of fo ON fo.entry_id = w.id
+      JOIN entry te ON te.origin_title = fo.target
+      WHERE w.index_num IS NULL AND (w.form IS NULL OR w.form != te.title)
+        AND (
+          NOT EXISTS (
+            SELECT 1 FROM entry t_e JOIN form t_f ON t_f.entry_id = t_e.id
+            WHERE t_e.origin_title = fo.target AND t_f.form = w.title
+          )
+          OR EXISTS (
+            SELECT 1 FROM form t_f WHERE t_f.entry_id = te.id AND t_f.form = w.title
+          )
+        )
+        AND NOT (
+          te.index_num IS NULL AND EXISTS (
+            SELECT 1 FROM form f WHERE f.entry_id = te.id AND f.form = w.title
+          ) AND NOT EXISTS (
+            SELECT 1 FROM form f WHERE f.entry_id = w.id AND NOT EXISTS (
+              SELECT 1 FROM form t_f WHERE t_f.entry_id = te.id AND t_f.form = f.form
+            )
+          )
+        )
+    )
+    SELECT DISTINCT form, id FROM (
+      SELECT f.form, e.id
+      FROM form f
+      JOIN entry e ON f.entry_id = e.id
+      WHERE e.index_num IS NOT NULL
+      UNION ALL
+      SELECT title AS form, id
+      FROM walk WHERE index_num IS NOT NULL
+      UNION ALL
+      SELECT form, id
+      FROM walk
+      WHERE index_num IS NOT NULL AND form IS NOT NULL
+    )
+    """)

@@ -80,12 +80,6 @@ jobs:
       - run: ls -lh build
       - run: df -h
 
-      - if: github.event_name == 'workflow_run' && matrix.edition == 'en-desktop'
-        uses: actions/upload-artifact@v7.0.2
-        with:
-          path: build/en-desktop_images.tar.zst
-          archive: false
-
       - if: github.event_name != 'workflow_run'
         run: |
           gh release upload ${{ steps.get-tag.outputs.tag }} \

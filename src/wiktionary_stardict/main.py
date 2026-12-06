@@ -170,7 +170,7 @@ def iter_chunk_lines(page_names: set[str], f):
         logger.info(f"{dup_pages} duplicated pages in {total_pages} pages")
 
 
-def update_db(gloss_code: str, db_path: Path):
+def update_db(edition: str, db_path: Path):
     import sqlite3
 
     from .db import (
@@ -180,17 +180,27 @@ def update_db(gloss_code: str, db_path: Path):
         delete_problematic_forms,
         insert_fragment_forms,
         update_index_num,
+        update_index_num_desktop,
     )
-    from .redirect import add_redirects
+    from .redirect import add_redirects, add_redirects_desktop
 
+    gloss_code = edition.removesuffix("-desktop")
+    is_desktop = edition.endswith("-desktop")
     with closing(sqlite3.connect(db_path)) as conn:
         create_sql_function(conn)
         create_indexes(conn)
-        update_index_num(conn)
+        if is_desktop:
+            update_index_num_desktop(conn)
+        else:
+            update_index_num(conn)
         delete_problematic_forms(conn)
-        add_redirects(conn, Path(f"build/{gloss_code}_redirect.db"))
-        delete_links(conn)
-        insert_fragment_forms(conn)
+        rdb_path = Path(f"build/{gloss_code}_redirect.db")
+        if is_desktop:
+            add_redirects_desktop(conn, rdb_path)
+        else:
+            add_redirects(conn, rdb_path)
+            delete_links(conn)
+            insert_fragment_forms(conn)
         conn.execute("PRAGMA optimize")
         conn.commit()
 
@@ -226,7 +236,13 @@ def build(args):
     from functools import partial
     from os import process_cpu_count
 
-    from .db import init_db, insert_data, iter_entry_with_links, update_entry_links
+    from .db import (
+        init_db,
+        insert_data,
+        insert_data_desktop,
+        iter_entry_with_links,
+        update_entry_links,
+    )
     from .edition import EDITIONS
     from .mathjax import shutdown_node, start_node
     from .redirect import download_redirect_db
@@ -236,6 +252,7 @@ def build(args):
 
     xsl_path = get_xsl_path(args.edition, "main.xsl")
     gloss_code = args.edition.removesuffix("-desktop")
+    is_desktop = args.edition.endswith("-desktop")
     snapshot_identifier = f"{gloss_code}wiktionary_namespace_0"
     snapshot_date, chunk_num = get_snapshot_chunks(snapshot_identifier, args.page)
     conn_dict = {}
@@ -266,18 +283,30 @@ def build(args):
                         if data["lang"] not in conn_dict:
                             conn_dict[data["lang"]] = init_db(data["lang"])
                         if len(data["forms"]) > 0:
-                            insert_data(
-                                conn_dict[data["lang"]],
-                                data["page_name"],
-                                data["id"],
-                                data["def"],
-                                data["forms"],
-                                data.get("form_of_only", False),
-                                data.get("form_of_targets", []),
-                                data["images"],
-                                data["ids"],
-                                data["links"],
-                            )
+                            if is_desktop:
+                                insert_data_desktop(
+                                    conn_dict[data["lang"]],
+                                    data["page_name"],
+                                    data["id"],
+                                    data["def"],
+                                    data["forms"],
+                                    data.get("form_of_only", False),
+                                    data.get("form_of_targets", []),
+                                    data["images"],
+                                )
+                            else:
+                                insert_data(
+                                    conn_dict[data["lang"]],
+                                    data["page_name"],
+                                    data["id"],
+                                    data["def"],
+                                    data["forms"],
+                                    data.get("form_of_only", False),
+                                    data.get("form_of_targets", []),
+                                    data["images"],
+                                    data["ids"],
+                                    data["links"],
+                                )
             if len(args.page) == 0:
                 ndjson_path.unlink()
             logger.info(f"chunk {chunk_identifier} done")
@@ -291,10 +320,10 @@ def build(args):
     with ProcessPoolExecutor(
         max_workers=min(len(conn_dict), process_cpu_count())
     ) as executor:
-        list(executor.map(partial(update_db, gloss_code), db_paths))
+        list(executor.map(partial(update_db, args.edition), db_paths))
 
     with ProcessPoolExecutor(
-        initializer=init_mod_link_worker, initargs=(args.edition.endswith("-desktop"),)
+        initializer=init_mod_link_worker, initargs=(is_desktop,)
     ) as executor:
         for db_path in db_paths:
             with closing(sqlite3.connect(db_path)) as conn:
@@ -319,9 +348,7 @@ def build(args):
         dict_info = list(
             executor.map(
                 partial(
-                    create_zim
-                    if args.edition.endswith("-desktop")
-                    else create_stardict,
+                    create_zim if is_desktop else create_stardict,
                     args.edition,
                     snapshot_date,
                 ),

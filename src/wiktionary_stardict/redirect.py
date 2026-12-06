@@ -55,3 +55,18 @@ def add_redirects(conn: Connection, rdb_path: Path):
         tf2.text = concat(replace(e2.origin_title, ' ', '_'), '#', r.fragment)
     ));
     DETACH DATABASE rdb;""")
+
+
+def add_redirects_desktop(conn: Connection, rdb_path: Path):
+    conn.execute("ATTACH DATABASE ? AS rdb", (str(rdb_path),))
+    conn.executescript("""
+    INSERT INTO form (entry_id, form)
+    SELECT DISTINCT e.id, r.title
+    FROM rdb.redirect r
+    JOIN entry e ON r.from_id = e.page_id AND r.title != e.title
+    WHERE NOT EXISTS (
+      SELECT 1
+      FROM form f
+      WHERE f.entry_id = e.id AND f.form = r.title
+    );
+    DETACH DATABASE rdb;""")

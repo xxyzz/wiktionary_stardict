@@ -86,7 +86,7 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
     from libzim.writer import Compression, Creator, Hint
     from mediawiki_langcodes import name_to_code
 
-    from .db import iter_entries, iter_forms
+    from .db import iter_entries_desktop, iter_forms_desktop
     from .edition import EDITIONS
     from .main import logger
     from .snapshot import init_requests_session
@@ -123,8 +123,8 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
         }.items():
             creator.add_metadata(name, value)
         creator.add_illustration(b"\x89PNG\x0d\x0a\x1a\x0a", 48)
-        for index, (definition, title, images) in enumerate(iter_entries(conn)):
-            creator.add_item(MyItem(title, str(index), definition, "text/html", None))
+        for id, definition, title, images in iter_entries_desktop(conn):
+            creator.add_item(MyItem(title, str(id), definition, "text/html", None))
             wordcount += 1
             for image in images:
                 img_path = download_image(res_path, image, edition, session, title)
@@ -141,7 +141,7 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
                         )
                     except RuntimeError:
                         pass
-        for form, target_id in iter_forms(conn):
+        for form, target_id in iter_forms_desktop(conn):
             synwordcount += 1
             try:
                 creator.add_redirection(
