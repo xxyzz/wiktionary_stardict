@@ -31,7 +31,7 @@ def convert_release_data(tag: str):
                 assets[gloss_name].append(
                     {
                         "name": lemma_name,
-                        "url": f"https://huggingface.co/buckets/xxyzz/wiktionary_stardict/resolve/stardict/{tag}/{edition}/{dict_info['filename']}?download=true",
+                        "url": f"https://huggingface.co/buckets/xxyzz/wiktionary_stardict/resolve/{tag}/{edition}/{dict_info['filename']}?download=true",
                         "entries": dict_info["wordcount"],
                         "size": convert_size(dict_info["filesize"]),
                         "bytes": dict_info["filesize"],
@@ -90,9 +90,7 @@ def delete_hf_bucket_old_files():
 
     folders = [
         folder.path
-        for folder in list_bucket_tree(
-            "xxyzz/wiktionary_stardict", prefix="stardict", recursive=False
-        )
+        for folder in list_bucket_tree("xxyzz/wiktionary_stardict", recursive=False)
     ]
     if len(folders) > 3:
         folders.sort()
@@ -104,8 +102,8 @@ def update_hf_bucket_latest_folder(date: str):
 
     delete_hf_bucket_old_files()
     copy_files(
-        f"hf://buckets/xxyzz/wiktionary_stardict/stardict/{date}/",
-        "hf://buckets/xxyzz/wiktionary_stardict/stardict/latest/",
+        f"hf://buckets/xxyzz/wiktionary_stardict/{date}/",
+        "hf://buckets/xxyzz/wiktionary_stardict/latest/",
     )
 
 

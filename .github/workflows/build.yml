@@ -82,11 +82,12 @@ jobs:
 
       - if: github.event_name != 'workflow_run'
         run: |
-          gh release upload ${{ steps.get-tag.outputs.tag }} \
-            build/*.json \
-            build/*_images.tar.zst
-          hf buckets sync build \
-            hf://buckets/xxyzz/wiktionary_stardict/stardict/${{ steps.get-tag.outputs.tag }}/${{ matrix.edition }} \
+          gh release upload ${{ steps.get-tag.outputs.tag }} build/*.json
+          if compgen -G "build/*_images.tar.zst" > /dev/null; then
+            gh release upload ${{ steps.get-tag.outputs.tag }} build/*_images.tar.zst
+          fi
+          uv run --no-sync hf buckets sync build \
+            hf://buckets/xxyzz/wiktionary_stardict/${{ steps.get-tag.outputs.tag }}/${{ matrix.edition }} \
             --include "*-${{ matrix.edition }}.tar.zst" \
             --include "*-${{ matrix.edition }}.zim"
 
@@ -110,7 +111,7 @@ jobs:
           curl -LsSf https://astral.sh/uv/install.sh | sh
           uv python install
           uv sync --locked --extra dev
-          hf buckets rm --recurise --yes xxyzz/wiktionary_stardict/stardict/latest/
+          uv run --no-sync hf buckets rm --recursive --yes xxyzz/wiktionary_stardict/latest/
           uv run --no-sync dict page ${{ needs.build.outputs.tag }}
       - uses: actions/upload-pages-artifact@v5.0.0
       - uses: actions/upload-artifact@v7.0.2
