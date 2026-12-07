@@ -145,7 +145,7 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
             synwordcount += 1
             try:
                 creator.add_redirection(
-                    form, form, str(target_id), {Hint.FRONT_ARTICLE: True}
+                    form, "", str(target_id), {Hint.FRONT_ARTICLE: True}
                 )
             except RuntimeError:
                 pass
