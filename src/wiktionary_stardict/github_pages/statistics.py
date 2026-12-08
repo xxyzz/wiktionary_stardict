@@ -98,8 +98,6 @@ def create_statistics(new_tag: str):
 
     for new_json in Path("build").glob("*.json"):
         edition = new_json.stem
-        if edition.endswith("-desktop"):
-            continue
         all_data = download_previous_data(edition, new_tag)
         with open(new_json) as f:
             add_edition_data(all_data, edition, new_tag, json.load(f))

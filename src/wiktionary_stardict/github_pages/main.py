@@ -124,24 +124,22 @@ def create_github_pages(args):
     xsltproc.set_parameter(
         "data", proc.make_string_value(convert_release_data(args.tag))
     )
-    xsltproc.set_parameter("is-desktop", proc.make_boolean_value(False))
-    executable = xsltproc.compile_stylesheet(
-        stylesheet_file=str(files("wiktionary_stardict") / "github_pages" / "index.xsl")
-    )
-    index_path = Path("_site/index.html")
-    index_path.parent.mkdir(exist_ok=True)
+    site_path = Path("_site")
+    site_path.mkdir(exist_ok=True)
     for ext in ("html", "css", "js"):
         for file in (files("wiktionary_stardict") / "github_pages").glob(f"*.{ext}"):
-            file.copy_into(index_path.parent)
+            file.copy_into(site_path)
     download_screenshots()
-    with open(index_path, "w") as f:
-        doc = proc.parse_xml(xml_text="<root/>")
-        f.write(executable.transform_to_string(xdm_node=doc))
-    for page in ("desktop", "statistics"):
-        xsl_name = "index" if page == "desktop" else page
-        if page == "desktop":
-            xsltproc.set_parameter("is-desktop", proc.make_boolean_value(True))
-        with open(f"_site/{page}.html", "w") as f:
+    for html_name, xsl_name in (
+        ("index", "index"),
+        ("desktop", "index"),
+        ("statistics", "statistics"),
+        ("desktop_statistics", "statistics"),
+    ):
+        xsltproc.set_parameter(
+            "is-desktop", proc.make_boolean_value(html_name.startswith("desktop"))
+        )
+        with open(f"_site/{html_name}.html", "w") as f:
             executable = xsltproc.compile_stylesheet(
                 stylesheet_file=str(
                     files("wiktionary_stardict") / "github_pages" / f"{xsl_name}.xsl"

@@ -106,7 +106,8 @@
 
         <footer>
           <p>Wiktionary data are under the <a href="https://creativecommons.org/licenses/by-sa/4.0/">Creative Commons Attribution-ShareAlike License</a>, the source code of this project is under <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPL version 3 or later</a>.</p>
-          <p><a href="./statistics.html">Statistics</a></p>
+          <p><a href="{if ($is-desktop) then './desktop_statistics.html'
+                      else './statistics.html'}">Statistics</a></p>
         </footer>
       </body>
     </html>

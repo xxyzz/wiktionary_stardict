@@ -25,9 +25,12 @@ document.querySelectorAll(".language-options").forEach((label) => {
 
 const tag = document.querySelector("#date").textContent;
 const cacheName = `wiktionary_stardict_${tag}`;
+const isDesktop = document.querySelector("h1").textContent.startsWith("ZIM")
 
 async function load_data(gloss_code) {
   const cacheStorage = await caches.open(cacheName);
+  if (isDesktop)
+    gloss_code += "-desktop"
   let response = await cacheStorage.match(gloss_code);
   if (!response || !response.ok) {
     response = await fetch(`./${gloss_code}.gz`);

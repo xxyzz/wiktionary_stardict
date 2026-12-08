@@ -9,23 +9,37 @@
     exclude-result-prefixes="#all">
   <xsl:output method="html" html-version="5" indent="no" encoding="UTF-8"/>
   <xsl:param name="data"/>
+  <xsl:param name="is-desktop" as="xs:boolean"/>
 
   <xsl:template match="/">
     <xsl:variable name="json-data" select="parse-json($data)"/>
-    <xsl:variable name="assets" select="$json-data?assets"/>
+    <xsl:variable
+        name="assets"
+        select="map:merge(
+                for $lang in map:keys($json-data?assets)
+                return let $data := $json-data?assets($lang)?*[
+                  if ($is-desktop) then contains(?url, '-desktop.zim')
+                  else not(contains(?url, '-desktop.zim'))]
+                return if (exists($data)) then map:entry($lang, array{$data}) else ())"/>
+    <xsl:variable
+        name="title"
+        select="if ($is-desktop) then 'ZIM statistics'
+                else 'StarDict statistics'"
+        as="xs:string"/>
+
 
     <html lang="en" dir="ltr">
       <head>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-        <title>Statistics</title>
+        <title>{$title}</title>
         <meta name="color-scheme" content="light dark"/>
         <link href="./style.css" rel="stylesheet"/>
         <link rel="icon" type="image/svg+xml" href="./favicon.svg"/>
         <style>.files[hidden]{{display:none;}}</style>
       </head>
       <body>
-        <h1>Statistics</h1>
+        <h1>{$title}</h1>
         <p>Creation date: <span id="date"><a href="https://github.com/xxyzz/wiktionary_stardict/releases/tag/{$json-data?date}">{$json-data?date}</a></span></p>
         <p>
           <label for="edition">Choose Wiktionary edition: </label>
@@ -50,8 +64,7 @@
             <label for="{$gloss-code}-select">Choose language: </label>
             <select
                 autocomplete="off" class="language-options" id="{$gloss-code}-select">
-              <xsl:for-each
-                  select="$assets(.)?*[not(contains(?url, '-desktop.zim'))]">
+              <xsl:for-each select="$assets(.)?*">
                 <xsl:sort select="?name"/>
                 <xsl:variable
                     name="lemma-code" select="$json-data?lemma_codes(?name)"/>
