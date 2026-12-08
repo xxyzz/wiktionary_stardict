@@ -57,10 +57,12 @@ def convert_release_data(tag: str):
 
 
 def convert_size(size: int) -> str:
-    kb = size / 1000
-    if kb < 1000:
-        return f"{int(kb)} KB"
-    return f"{int(kb / 1000)} MB"
+    value = size
+    for unit in ("KB", "MB", "GB"):
+        value /= 1000
+        if value < 1000:
+            return f"{int(value)} {unit}"
+    return f"{int(value)} GB"
 
 
 def download_screenshots():

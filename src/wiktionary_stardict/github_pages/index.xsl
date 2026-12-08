@@ -13,7 +13,14 @@
 
   <xsl:template match="/">
     <xsl:variable name="json-data" select="parse-json($data)"/>
-    <xsl:variable name="assets" select="$json-data?assets"/>
+    <xsl:variable
+        name="assets"
+        select="map:merge(
+                for $lang in map:keys($json-data?assets)
+                return let $data := $json-data?assets($lang)?*[
+                  if ($is-desktop) then contains(?url, '-desktop.zim')
+                  else not(contains(?url, '-desktop.zim'))]
+                return if (exists($data)) then map:entry($lang, array{$data}) else ())"/>
     <xsl:variable
         name="title"
         select="if ($is-desktop) then 'Wiktionary ZIM'
@@ -86,10 +93,7 @@
               </picture>
             </xsl:if>
             <ul class="list">
-              <xsl:for-each
-                  select="$files?*[if ($is-desktop) then
-                          contains(?url, '-desktop.zim')
-                          else not(contains(?url, '-desktop.zim'))]">
+              <xsl:for-each select="$files?*">
                 <xsl:sort select="?name"/>
                 <li>
                   <a lang="{$lang_code}" href="{?url}">{?name}</a>
