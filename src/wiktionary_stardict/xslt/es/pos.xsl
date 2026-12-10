@@ -30,7 +30,8 @@
       <xsl:variable
           name="conj-forms"
           select="if (starts-with($pos, 'Verbo') and $conj-section)
-                  then myfn:conj-forms($conj-section) else ()"
+                  then myfn:conj-forms($conj-section, $language = 'Español')
+                  else ()"
           as="xs:string*"/>
 
       <xsl:variable

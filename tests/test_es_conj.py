@@ -116,3 +116,63 @@ class EsConjTestCase(XMLTestCase):
                 }
             ],
         )
+
+    def test_two_participles(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html>
+<head><title>imprimir</title></head>
+<body>
+<section><h2><a>Español</a></h2>
+<section><h4>Verbo transitivo</h4>
+<dl><dt>1</dt><dd>gloss</dd></dl>
+</section>
+<section><h4>Conjugación</h4>
+<table><tbody>
+<tr>
+<th>Participio
+</th>
+<td colspan="3"><a href="/wiki/impreso" title="impreso"><span>impreso</span></a><sup>PART/ADJ</sup>, <a href="/wiki/imprimido" title="imprimido"><span>imprimido</span></a><sup>PART</sup>
+</td></tr>
+</tbody></table>
+</section>
+</section>
+</body>
+</html>""",
+            [
+                {
+                    "forms": [
+                        "imprimir",
+                        "impreso",
+                        "imprimido",
+                        "impresa",
+                        "impresos",
+                        "impresas",
+                        "imprimida",
+                        "imprimidos",
+                        "imprimidas",
+                    ]
+                }
+            ],
+        )
+
+    def test_no_participle_forms_for_other_languages(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html>
+<head><title>amare</title></head>
+<body>
+<section><h2><a>Italiano</a></h2>
+<section><h4>Verbo transitivo</h4>
+<dl><dt>1</dt><dd>gloss</dd></dl>
+</section>
+<section><h4>Conjugación</h4>
+<table><tbody>
+<tr><th>Participio </th><td colspan="3"><a>amato</a></td></tr>
+</tbody></table>
+</section>
+</section>
+</body>
+</html>""",
+            [{"forms": ["amare", "amato"]}],
+        )
