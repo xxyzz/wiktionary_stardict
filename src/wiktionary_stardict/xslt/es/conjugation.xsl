@@ -10,8 +10,24 @@
   <xsl:function name="myfn:conj-forms" as="xs:string*">
     <xsl:param name="node" as="node()"/>
     <xsl:for-each select="$node//td">
-      <xsl:sequence select="myfn:conj-td-forms(.)"/>
+      <xsl:variable name="forms" select="myfn:conj-td-forms(.)" as="xs:string*"/>
+      <xsl:sequence select="$forms"/>
+      <xsl:if test="normalize-space(preceding-sibling::th[1]) = 'Participio'">
+        <xsl:sequence select="$forms ! myfn:participle-forms(.)"/>
+      </xsl:if>
     </xsl:for-each>
+  </xsl:function>
+
+  <!-- The table lists only the masculine singular participle,
+       add the feminine and plural forms: "tendido" -> "tendida",
+       "tendidos", "tendidas" -->
+  <xsl:function name="myfn:participle-forms" as="xs:string*">
+    <xsl:param name="form" as="xs:string"/>
+    <xsl:if test="ends-with($form, 'o')">
+      <xsl:variable
+          name="stem" select="substring($form, 1, string-length($form) - 1)"/>
+      <xsl:sequence select="($stem || 'a', $form || 's', $stem || 'as')"/>
+    </xsl:if>
   </xsl:function>
 
   <xsl:function name="myfn:conj-td-forms" as="xs:string*">

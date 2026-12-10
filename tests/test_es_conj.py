@@ -83,3 +83,36 @@ class EsConjTestCase(XMLTestCase):
 </html>""",
             [{"forms": ["acetificar", "acetificado"]}],
         )
+
+    def test_participle_gender_number_forms(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html>
+<head><title>tender</title></head>
+<body>
+<section><h2><a>Español</a></h2>
+<section><h4>Verbo transitivo</h4>
+<dl><dt>1</dt><dd>gloss</dd></dl>
+</section>
+<section><h4>Conjugación</h4>
+<table><tbody>
+<tr><th>Gerundio </th><td colspan="3"><a>tendiendo</a></td></tr>
+<tr><th>Participio </th><td colspan="3"><a>tendido</a></td></tr>
+</tbody></table>
+</section>
+</section>
+</body>
+</html>""",
+            [
+                {
+                    "forms": [
+                        "tender",
+                        "tendiendo",
+                        "tendido",
+                        "tendida",
+                        "tendidos",
+                        "tendidas",
+                    ]
+                }
+            ],
+        )
