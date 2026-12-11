@@ -141,14 +141,11 @@ def create_zim(edition: str, snapshot_date: str, lemma_lang: str) -> DictInfo:
                         )
                     except RuntimeError:
                         pass
-        for form, target_id in iter_forms_desktop(conn):
+        for form_index, (form, target_id) in enumerate(iter_forms_desktop(conn)):
             synwordcount += 1
-            try:
-                creator.add_redirection(
-                    form, "", str(target_id), {Hint.FRONT_ARTICLE: True}
-                )
-            except RuntimeError:
-                pass
+            creator.add_redirection(
+                f"f{form_index}", form, str(target_id), {Hint.FRONT_ARTICLE: True}
+            )
         css_path = get_css_path(edition)
         if css_path.exists():
             creator.add_item(
