@@ -73,6 +73,9 @@ class XMLTestCase(TestCase):
             self.assertTrue(len(output) == 0, "Shouldn't have output data")
         else:
             self.assertTrue(len(output) > 0, "No output data")
+            self.assertEqual(
+                len(output), len(expected_list), "Wrong output list length"
+            )
             for result_data, expected_data in zip(output, expected_list):
                 for key in expected_data:
                     if key == "def" and prettify:

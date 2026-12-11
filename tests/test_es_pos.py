@@ -208,3 +208,41 @@ class EsPOSTestCase(XMLTestCase):
                 },
             ],
         )
+
+    def test_multiple_form_of(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html><head><title>disimuladas</title></head><body>
+<section><h2>Español</h2>
+<section><h3>Forma adjetiva y de participio</h3>
+<dl><dt>1</dt><dd><span class="definicion-impropia">Forma del femenino<span> </span>plural<span> </span>de</span><span> </span><a>disimulado</a><span class="definicion-impropia">,<span> </span><a>participio</a><span> </span>de<span> </span></span><a>disimular</a></dd></dl>
+</section></section></body></html>""",
+            [{"form_of_only": True, "form_of_targets": ["disimulado", "disimular"]}],
+        )
+        # actual enterprise html:
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html><head><title>disimuladas</title></head><body>
+<section><h2>Español</h2>
+<section><h3>Forma adjetiva y de participio</h3>
+<dl><dt>1</dt><dd><span class="definicion-impropia">Forma del femenino<span> </span>plural<span> </span>de</span><span> </span><span><a>disimulado</a></span><span class="definicion-impropia">,<span> </span><a>participio</a><span> </span>de<span> </span></span><span><a>disimular</a></span></dd></dl>
+</section></section></body></html>""",
+            [{"form_of_only": True, "form_of_targets": ["disimulado", "disimular"]}],
+        )
+
+    def test_en_form_of(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html><head><title>books</title></head><body>
+<section><h2>Inglés</h2>
+<section><h3>Forma sustantiva</h3>
+<dl><dt>1</dt><dd><span class="definicion-impropia">Forma del<span> </span>plural de<span> </span></span><a>book</a></dd></dl>
+</section>
+<section><h3>Forma verbal</h3>
+<dl><dt>1</dt><dd><span class="definicion-impropia"><a>Tercera persona</a> del singular<span> </span>(<a>he</a>, <a>she</a>, <a>it</a>)<span> </span>del <a>presente</a> simple<span> </span>del verbo<span> </span></span><span>(to)</span><span> </span><a><b>book</b></a>.</dd></dl>
+</section></section></body></html>""",
+            [
+                {"form_of_only": True, "form_of_targets": ["book"]},
+                {"form_of_only": True, "form_of_targets": ["book"]},
+            ],
+        )
