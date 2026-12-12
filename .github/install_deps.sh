@@ -43,6 +43,26 @@ rm -rf bubblewrap*
 # https://ubuntu.com/blog/ubuntu-23-10-restricted-unprivileged-user-namespaces
 sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
 
+# compile libzim without xapian
+wget -nv -O libzim.tar.gz https://github.com/openzim/libzim/archive/refs/tags/9.8.2.tar.gz
+tar -xf libzim.tar.gz
+rm libzim.tar.gz
+cd libzim-*
+meson setup build -Dwith_xapian=false -Dtests=false
+meson compile -C build -j "$(nproc)"
+cd ..
+git clone -b without_xapian --depth 1 https://github.com/xxyzz/python-libzim.git
+cd python-libzim
+cp -a ../libzim-*/build/src/* ./libzim
+cp -a ../libzim-*/build/include ./
+cp -a ../libzim-*/include ./
+uv venv
+uv pip install build
+DONT_DOWNLOAD_LIBZIM=1 LIBZIM_WITHOUT_XAPIAN=1 uv run --no-sync -m build --wheel
+cd ..
+uv pip install python-libzim/dist/*.whl
+rm -rf libzim-* python-libzim
+
 # download lilypond
 wget -nv https://gitlab.com/lilypond/lilypond/-/releases/v2.26.0/downloads/lilypond-2.26.0-linux-x86_64.tar.gz
 tar -xf lilypond-*.tar.gz
