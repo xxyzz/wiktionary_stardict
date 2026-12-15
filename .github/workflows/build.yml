@@ -4,8 +4,6 @@ on:
   push:
     tags:
       - '*'
-  schedule:
-    - cron: '42 2 15 * *'
   workflow_run:
     workflows: [test]
     types:
