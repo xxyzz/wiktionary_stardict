@@ -68,6 +68,9 @@
     <xsl:sequence
         select="map{'lang': $language,
                 'forms': array{$unique-forms},
+                'extra_forms': array{if ($language = 'Español' and
+                  starts-with($pos, 'Verbo')) then
+                  myfn:enclitic-forms(.)[not(. = $unique-forms)] else ()},
                 'def': serialize($final-definition),
                 'images': array{$images},
                 'svg': array{myfn:get-svg-data($final-definition)},

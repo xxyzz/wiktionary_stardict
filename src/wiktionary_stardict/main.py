@@ -306,6 +306,7 @@ def build(args):
                                     data["images"],
                                     data["ids"],
                                     data["links"],
+                                    data.get("extra_forms", []),
                                 )
             if len(args.page) == 0:
                 ndjson_path.unlink()

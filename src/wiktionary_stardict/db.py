@@ -34,6 +34,15 @@ def init_db(lemma_lang: str) -> Connection:
       FOREIGN KEY(entry_id) REFERENCES entry(id)
     );
 
+    -- generated forms, only exported if nothing else has the same spelling
+    CREATE TABLE extra_form (
+      id         INTEGER PRIMARY KEY,
+      entry_id   INTEGER,
+      form       TEXT,
+      form_lower TEXT,
+      FOREIGN KEY(entry_id) REFERENCES entry(id)
+    );
+
     CREATE TABLE form_of (
       id       INTEGER PRIMARY KEY,
       entry_id INTEGER,
@@ -185,7 +194,7 @@ def iter_forms(conn: Connection):
           )
         )
     )
-    SELECT DISTINCT form, index_num FROM (
+    , source_form AS MATERIALIZED (
       SELECT f.form_lower, f.form, e.index_num
       FROM form f
       JOIN entry e ON f.entry_id = e.id
@@ -197,6 +206,18 @@ def iter_forms(conn: Connection):
       SELECT form_lower, form, index_num
       FROM walk
       WHERE index_num IS NOT NULL AND form IS NOT NULL
+    )
+    SELECT DISTINCT form, index_num FROM (
+      SELECT form_lower, form, index_num FROM source_form
+      UNION ALL
+      SELECT x.form_lower, x.form, e.index_num
+      FROM extra_form x
+      JOIN entry e ON x.entry_id = e.id
+      WHERE e.index_num IS NOT NULL
+        AND x.form_lower NOT IN (SELECT form_lower FROM source_form)
+        AND x.form_lower NOT IN (
+          SELECT title_lower FROM entry WHERE index_num IS NOT NULL
+        )
     )
     ORDER BY form_lower, form
     """)
@@ -243,6 +264,7 @@ def insert_data(
     images: Sequence[str] = (),
     ids: Sequence[str] = (),
     links: Sequence[str] = (),
+    extra_forms: Sequence[str] = (),
 ):
     for (entry_id,) in conn.execute(
         """
@@ -271,6 +293,10 @@ def insert_data(
         conn.executemany(
             "INSERT INTO link (entry_id, href) VALUES(?, ?)",
             ((entry_id, href) for href in links),
+        )
+        conn.executemany(
+            "INSERT INTO extra_form (entry_id, form, form_lower) VALUES(?, ?, ?)",
+            ((entry_id, form, form.lower()) for form in extra_forms),
         )
 
 

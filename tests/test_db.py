@@ -325,3 +325,35 @@ class DBTest(TestCase):
         create_indexes(self.conn)
         update_index_num(self.conn)
         self.assertEqual(list(iter_forms(self.conn)), [("d1", 0), ("d2", 0)])
+
+    def test_extra_forms_keep_existing_lookups(self):
+        for definition, extra_forms in (
+            ("hacer def 1", ["Hacerte", "Hacerla", "hacerse", "haciéndolo"]),
+            ("hacer def 2", ["haciéndolo"]),
+        ):
+            insert_data(
+                self.conn,
+                "hacer",
+                0,
+                definition,
+                ["hacer", "hace"],
+                extra_forms=extra_forms,
+            )
+        insert_data(self.conn, "hacerte", 1, "form", ["hacerte"], True, ["hacer"])
+        insert_data(self.conn, "Hacerse", 2, "Hacerse def", ["Hacerse"])
+        insert_data(self.conn, "la", 3, "la def", ["la", "hacerla"])
+        create_indexes(self.conn)
+        update_index_num(self.conn)
+        self.assertEqual(self.get_titles(), ["hacer", "hacer", "Hacerse", "la"])
+        self.assertEqual(
+            list(iter_forms(self.conn)),
+            [
+                ("hace", 0),
+                ("hace", 1),
+                ("hacerla", 3),
+                ("hacerte", 0),
+                ("hacerte", 1),
+                ("haciéndolo", 0),
+                ("haciéndolo", 1),
+            ],
+        )
