@@ -246,7 +246,7 @@
               'Aragonese',
               'Phuthi',
               'Tausug',
-              'Sinhalese',
+              'Sinhala',
               'Salar',
               'Udmurt',
               'Iban',
