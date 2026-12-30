@@ -51,7 +51,7 @@ jobs:
       HF_OIDC_RESOURCE: buckets/xxyzz/wiktionary_stardict
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: actions/setup-node@v7.1.0
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version-file: '.node-version'
 
@@ -111,7 +111,7 @@ jobs:
           uv sync --locked --extra dev
           uv run --no-sync hf buckets rm --recursive --yes xxyzz/wiktionary_stardict/latest/
           uv run --no-sync dict page ${{ needs.build.outputs.tag }}
-      - uses: actions/upload-pages-artifact@v5.0.0
+      - uses: actions/upload-pages-artifact@v5.0.1
       - uses: actions/upload-artifact@v7.0.2
         with:
           path: build/koreader
