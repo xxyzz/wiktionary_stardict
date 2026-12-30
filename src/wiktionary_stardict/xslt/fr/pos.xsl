@@ -15,7 +15,7 @@
     <xsl:param name="language" as="xs:string"/>
     <xsl:if test="ol/li[myfn:is-gloss-li(.)]">
       <xsl:variable name="headword-forms" as="xs:string*"
-                    select="p/(b|bdi)/myfn:get-element-forms(.)"/>
+                    select="p/(b|bdi|span[@lang]/bdi)/myfn:get-element-forms(.)"/>
       <xsl:variable
           name="table-forms"
           select="table[contains-token(@class, 'flextable')]//td/bdi/

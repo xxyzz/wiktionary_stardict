@@ -118,3 +118,15 @@ class FrFormsTestCase(XMLTestCase):
 </section></section></body></html>""",
             [{"zim_pages": ["Conjugaison:coréen/깨닫다"]}],
         )
+
+    def test_headword_inside_span(self):
+        self.assertTransformEqual(
+            """<!DOCTYPE html>
+<html><head><title>uxor</title></head><body>
+<section><h2>Latin</h2>
+<section><h3>Nom commun</h3>
+<p><span lang="la" class="lang-la"><bdi><b>uxor</b></bdi></span> <i>(pour un homme, on dit</i><span> </span>: <bdi lang="la" class="lang-la"><a>maritus</a></bdi><i>)</i></p>
+<ol><li>gloss</li></ol>
+</section></section></body></html>""",
+            [{"forms": ["uxor", "maritus"]}],
+        )
