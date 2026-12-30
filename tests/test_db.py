@@ -325,3 +325,10 @@ class DBTest(TestCase):
         create_indexes(self.conn)
         update_index_num(self.conn)
         self.assertEqual(list(iter_forms(self.conn)), [("d1", 0), ("d2", 0)])
+
+    def test_non_ascii_word_sort_order(self):
+        insert_data(self.conn, "Ángel", 0, "Ángel", ["Ángel", "Ángela"])
+        insert_data(self.conn, "ágil", 1, "ágil", ["ágil", "ágiles"])
+        update_index_num(self.conn)
+        self.assertEqual(self.get_titles(), ["Ángel", "ágil"])
+        self.assertEqual(list(iter_forms(self.conn)), [("Ángela", 0), ("ágiles", 1)])

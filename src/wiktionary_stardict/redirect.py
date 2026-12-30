@@ -35,7 +35,7 @@ def add_redirects(conn: Connection, rdb_path: Path):
     conn.execute("ATTACH DATABASE ? AS rdb", (str(rdb_path),))
     conn.executescript("""
     INSERT INTO form (entry_id, form, form_lower)
-    SELECT DISTINCT e.id, r.title, py_lower(r.title)
+    SELECT DISTINCT e.id, r.title, lower(r.title)
     FROM rdb.redirect r
     JOIN entry e ON r.from_id = e.page_id AND r.title != e.title
     WHERE NOT EXISTS (

@@ -62,12 +62,7 @@ def init_db(lemma_lang: str) -> Connection:
       FOREIGN KEY(entry_id) REFERENCES entry(id)
     );
     """)
-    create_sql_function(conn)
     return conn
-
-
-def create_sql_function(conn: Connection):
-    conn.create_function("py_lower", 1, str.lower, deterministic=True)
 
 
 def create_indexes(conn: Connection):
@@ -248,13 +243,13 @@ def insert_data(
         """
         INSERT INTO entry
         (title, title_lower, page_id, definition, form_of_only, origin_title)
-        VALUES(?, ?, ?, ?, ?, ?) RETURNING id
+        VALUES(?, lower(?), ?, ?, ?, ?) RETURNING id
         """,
-        (forms[0], forms[0].lower(), page_id, definition, form_of_only, page_name),
+        (forms[0], forms[0], page_id, definition, form_of_only, page_name),
     ):
         conn.executemany(
-            "INSERT INTO form (entry_id, form, form_lower) VALUES(?, ?, ?)",
-            ((entry_id, form, form.lower()) for form in forms[1:]),
+            "INSERT INTO form (entry_id, form, form_lower) VALUES(?, ?, lower(?))",
+            ((entry_id, form, form) for form in forms[1:]),
         )
         conn.executemany(
             "INSERT INTO form_of (entry_id, target) VALUES(?, ?)",
@@ -277,7 +272,7 @@ def insert_data(
 def insert_fragment_forms(conn: Connection):
     conn.execute("""
     INSERT INTO form (entry_id, form, form_lower)
-    SELECT DISTINCT tf.entry_id, text, py_lower(text)
+    SELECT DISTINCT tf.entry_id, text, lower(text)
     FROM title_fragment tf
     JOIN link l ON l.href = tf.text
     JOIN entry e ON e.id = tf.entry_id

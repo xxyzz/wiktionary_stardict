@@ -175,7 +175,6 @@ def update_db(edition: str, db_path: Path):
 
     from .db import (
         create_indexes,
-        create_sql_function,
         delete_links,
         delete_problematic_forms,
         insert_fragment_forms,
@@ -187,7 +186,6 @@ def update_db(edition: str, db_path: Path):
     gloss_code = edition.removesuffix("-desktop")
     is_desktop = edition.endswith("-desktop")
     with closing(sqlite3.connect(db_path)) as conn:
-        create_sql_function(conn)
         create_indexes(conn)
         if is_desktop:
             update_index_num_desktop(conn)
