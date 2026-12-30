@@ -82,17 +82,12 @@ def update_index_num(conn: Connection):
     WITH rn AS (
       SELECT e.id, row_number() OVER (ORDER BY e.title_lower, e.title) - 1 AS index_num
       FROM entry e
-      WHERE e.form_of_only = 0 OR (e.form_of_only = 1 AND (
-      NOT EXISTS (
+      WHERE e.form_of_only = 0 OR (e.form_of_only = 1 AND NOT EXISTS (
         SELECT 1 FROM form_of fo
-        JOIN entry e2 ON fo.target = e2.origin_title
+        JOIN entry e2 ON e2.origin_title =
+          replace(substr(fo.target, 0, instr(fo.target || '#', '#')), '_', ' ')
         WHERE fo.entry_id = e.id
-        UNION ALL
-        SELECT 1 FROM form_of fo
-        JOIN title_fragment tf ON fo.target = tf.text
-        JOIN entry e2 ON e2.id = tf.entry_id
-        WHERE fo.entry_id = e.id
-    ))))
+    )))
     UPDATE entry AS e
     SET index_num = rn.index_num
     FROM rn
@@ -130,7 +125,8 @@ def iter_forms(conn: Connection):
       SELECT w.title, w.title_lower, w.form, w.form_lower, te.id, te.index_num
       FROM walk w
       JOIN form_of fo ON fo.entry_id = w.e_id
-      JOIN entry te ON te.origin_title = fo.target
+      JOIN entry te ON te.origin_title =
+        replace(substr(fo.target, 0, instr(fo.target || '#', '#')), '_', ' ')
       WHERE w.index_num IS NULL AND (w.form IS NULL OR w.form != te.title)
         AND (
           NOT EXISTS (
@@ -149,6 +145,9 @@ def iter_forms(conn: Connection):
               SELECT 1 FROM form t_f WHERE t_f.entry_id = te.id AND t_f.form = f.form
             )
           )
+        )
+        AND NOT EXISTS (
+          SELECT 1 FROM title_fragment tf WHERE tf.text = fo.target
         )
 
       UNION

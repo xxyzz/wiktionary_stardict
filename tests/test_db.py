@@ -332,3 +332,10 @@ class DBTest(TestCase):
         update_index_num(self.conn)
         self.assertEqual(self.get_titles(), ["Ángel", "ágil"])
         self.assertEqual(list(iter_forms(self.conn)), [("Ángela", 0), ("ágiles", 1)])
+
+    def test_no_match_form_of_target_id(self):
+        insert_data(self.conn, "áfrico", 0, "áfrico", ["áfrico"], True, ["africano#fr"])
+        insert_data(self.conn, "africano", 1, "africano", ["africano"])
+        update_index_num(self.conn)
+        self.assertEqual(self.get_titles(), ["africano"])
+        self.assertEqual(list(iter_forms(self.conn)), [("áfrico", 0)])
