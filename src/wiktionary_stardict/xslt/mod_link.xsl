@@ -31,7 +31,7 @@
       match="a/@href[contains(., '#') and not(substring-after(., 'bword://') = $links)]"
       mode="convert-link">
     <xsl:attribute name="href">
-      <xsl:sequence select="substring-before(., '#')"/>
+      <xsl:sequence select="replace(substring-before(., '#'), '_', ' ')"/>
     </xsl:attribute>
   </xsl:template>
 </xsl:stylesheet>
