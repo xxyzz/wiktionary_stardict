@@ -30,7 +30,11 @@
   <!-- Language section -->
   <xsl:template match="section" mode="language">
     <xsl:variable name="h2-text" select="normalize-space(h2[1])"/>
-    <xsl:apply-templates select=".//section[dl]" mode="pos">
+    <!-- Some pages use <dl> lists in sections that aren't word entries -->
+    <xsl:apply-templates
+        select=".//section[dl][not(normalize-space((h3|h4|h5|h6)[1]) =
+                ('Locuciones', 'Información adicional', 'Refranes', 'Relacionados'))]"
+        mode="pos">
       <xsl:with-param
           name="language" select="$allowed-languages[starts-with($h2-text, .)][1]"/>
     </xsl:apply-templates>

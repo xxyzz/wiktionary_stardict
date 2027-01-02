@@ -246,3 +246,53 @@ class EsPOSTestCase(XMLTestCase):
                 {"form_of_only": True, "form_of_targets": ["book"]},
             ],
         )
+
+    def test_not_word_entry_sections(self):
+        # https://es.wiktionary.org/wiki/afasia
+        for title in (
+            "Locuciones",
+            "Información adicional",
+            "Refranes",
+            "Relacionados",
+        ):
+            with self.subTest(title=title):
+                self.assertTransformEqual(
+                    f"""<!DOCTYPE html>
+<html>
+<head><title>afasia</title></head>
+<body>
+<section><h2>Español</h2>
+<section><h3>Etimología 1</h3>
+<section><h4>Sustantivo femenino</h4>
+<dl><dt>1</dt><dd>gloss 1</dd></dl>
+<section><h5>{title}</h5>
+<dl><dd><a>afasia infantil adquirida</a>: nested</dd></dl>
+</section>
+</section>
+<section><h4>{title}</h4>
+<dl><dd><a>afasia infantil adquirida</a>: sibling</dd></dl>
+</section>
+<section><h4>Adjetivo</h4>
+<dl><dt>2</dt><dd>gloss 2</dd></dl>
+</section>
+</section>
+</section>
+</body>
+</html>""",
+                    [
+                        {
+                            "forms": ["afasia"],
+                            "def": """<section class="mw-parser-output" dir="ltr" lang="es">
+<h4>Sustantivo femenino</h4>
+<dl><dt>1</dt><dd>gloss 1</dd></dl>
+</section>""",
+                        },
+                        {
+                            "forms": ["afasia"],
+                            "def": """<section class="mw-parser-output" dir="ltr" lang="es">
+<h4>Adjetivo</h4>
+<dl><dt>2</dt><dd>gloss 2</dd></dl>
+</section>""",
+                        },
+                    ],
+                )
